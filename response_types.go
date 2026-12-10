@@ -209,6 +209,8 @@ type SignupAssessment struct {
 	Reasons        []Reason   `json:"reasons"`
 	Actions        []string   `json:"actions,omitempty"`
 	Signals        Signals    `json:"signals,omitempty"`
+	// InstallationID is the encrypted installation identifier, if returned by the API.
+	InstallationID *string `json:"installation_id,omitempty"`
 }
 
 type TransactionAssessment struct {
@@ -221,4 +223,6 @@ type TransactionAssessment struct {
 	Reasons        []Reason   `json:"reasons"`
 	Actions        []string   `json:"actions,omitempty"`
 	Signals        Signals    `json:"signals,omitempty"`
+	// InstallationID is the encrypted installation identifier, if returned by the API.
+	InstallationID *string `json:"installation_id,omitempty"`
 }
