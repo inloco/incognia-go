@@ -9,6 +9,44 @@ import (
 
 const evidencesJSON = `{"device_model": "Moto Z2 Play", "test_slice": ["something", "another_something"], "geocode_quality": "good", "last_location_ts": "2022-11-01T22:45:53.299Z", "address_quality": "good", "address_match": "street", "location_events_near_address": 38.0, "location_events_quantity": 0.0, "location_services": { "location_permission_enabled": true, "location_sensors_enabled": true }, "device_integrity": { "probable_root": false, "emulator": false, "gps_spoofing": false, "from_official_store": true }, "account_integrity": { "recent_high_risk_assessment": true, "risk_window_remaining": 199299292323}}`
 
+func TestAssessmentInstallationID(t *testing.T) {
+	for _, assessment := range []struct {
+		name string
+		new  func() any
+	}{
+		{"signup", func() any { return &SignupAssessment{} }},
+		{"transaction", func() any { return &TransactionAssessment{} }},
+	} {
+		t.Run(assessment.name, func(t *testing.T) {
+			for _, tc := range []struct {
+				name, input, want string
+			}{
+				{"present", `{"installation_id":"example-installation"}`, `"example-installation"`},
+				{"omitted", `{}`, ""},
+				{"null", `{"installation_id":null}`, ""},
+			} {
+				t.Run(tc.name, func(t *testing.T) {
+					value := assessment.new()
+					if err := json.Unmarshal([]byte(tc.input), value); err != nil {
+						t.Fatal(err)
+					}
+					output, err := json.Marshal(value)
+					if err != nil {
+						t.Fatal(err)
+					}
+					var fields map[string]json.RawMessage
+					if err := json.Unmarshal(output, &fields); err != nil {
+						t.Fatal(err)
+					}
+					if got := string(fields["installation_id"]); got != tc.want {
+						t.Errorf("installation_id = %q, want %q", got, tc.want)
+					}
+				})
+			}
+		})
+	}
+}
+
 type EvidenceTestSuite struct {
 	suite.Suite
 
